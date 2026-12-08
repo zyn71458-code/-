@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>لوحة شرف المتفوقين 🏆</title>
+  <style>
+    @import url('https://googleapis.com');
+
+    :root {
+      --bg-dark: #090d16;
+      --card-bg: #111827;
+      --gold: #fbbf24;
+      --blue: #38bdf8;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Tajawal', Tahoma, Arial, sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      background: radial-gradient(circle at top, #172554 0%, #090d16 80%);
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      overflow-x: hidden;
+    }
+
+    #confettiCanvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 999;
+    }
+
+    .welcome-screen {
+      text-align: center;
+      background: var(--card-bg);
+      padding: 45px 28px;
+      border-radius: 28px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7);
+      max-width: 450px;
+      width: 100%;
+      border: 1px solid rgba(251, 191, 36, 0.4);
+    }
+
+    .trophy-icon {
+      font-size: 4.5rem;
+      margin-bottom: 15px;
+      display: inline-block;
+      animation: float 2.5s ease-in-out infinite;
+    }
+
+    .school-tag {
+      color: var(--gold);
+      font-size: 0.95rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .welcome-screen h1 {
+      font-size: 1.9rem;
+      margin-bottom: 12px;
+      font-weight: 900;
+    }
+
+    .welcome-screen p {
+      color: var(--muted);
+      font-size: 1.05rem;
+      margin-bottom: 30px;
+      line-height: 1.7;
+    }
+
+    .btn-gold {
+      background: linear-gradient(135deg, #f59e0b, #fbbf24);
+      color: #090d16;
+      border: none;
+      padding: 15px 36px;
+      font-size: 1.15rem;
+      font-weight: 800;
+      border-radius: 50px;
+      cursor: pointer;
+      box-shadow: 0 8px 25px rgba(245, 158, 11, 0.4);
+      transition: transform 0.2s;
+    }
+
+    .btn-gold:active {
+      transform: scale(0.95);
+    }
+
+    .main-content {
+      display: none;
+      max-width: 700px;
+      width: 100%;
+      background: var(--card-bg);
+      border-radius: 28px;
+      padding: 35px 25px;
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.8);
+      border: 1px solid rgba(251, 191, 36, 0.35);
+      animation: slideUp 0.6s ease forwards;
+    }
+
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .badge {
+      background: rgba(251, 191, 36, 0.15);
+      color: var(--gold);
+      border: 1px solid rgba(251, 191, 36, 0.4);
+      padding: 5px 15px;
+      border-radius: 50px;
+      font-size: 0.9rem;
+      font-weight: 700;
+    }
+
+    .main-title {
+      font-size: 2rem;
+      font-weight: 900;
+      color: var(--gold);
+      margin-bottom: 20px;
+    }
+
+    .message-box {
+      background: #1e293b;
+      border-radius: 18px;
+      padding: 22px;
+      margin-bottom: 28px;
+      border-right: 4px solid var(--gold);
+      min-height: 120px;
+    }
+
+    .typed-text {
+      font-size: 1.12rem;
+      line-height: 1.9;
+      color: #f1f5f9;
+      white-space: pre-line;
+    }
+
+    .section-heading {
+      font-size: 1.3rem;
+      font-weight: 800;
+      color: var(--gold);
+      text-align: center;
+      margin-bottom: 16px;
+    }
+
+    .honor-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 12px;
+      margin-bottom: 30px;
+    }
+
+    .honor-item {
+      background: #1e293b;
+      border: 1px solid rgba(251, 191, 36, 0.3);
+      border-radius: 14px;
+      padding: 14px 18px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .crown-badge {
+      background: rgba(251, 191, 36, 0.15);
+      width: 42px;
+      height: 42px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.3rem;
+      flex-shrink: 0;
+    }
+
+    .honor-details h4 {
+      font-size: 1.02rem;
+      font-weight: 700;
+      margin-bottom: 2px;
+    }
+
+    .honor-details span {
+      color: var(--blue);
+      font-size: 0.88rem;
+    }
+
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 12px;
+      margin-bottom: 25px;
+    }
+
+    .wish-card {
+      background: #1e293b;
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      border-radius: 16px;
+      padding: 20px 14px;
+      text-align: center;
+      cursor: pointer;
+      min-height: 125px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .wish-card .icon {
+      font-size: 2rem;
+      margin-bottom: 8px;
+    }
+
+    .wish-card .label {
+      font-weight: 700;
+      color: var(--blue);
+    }
+
+    .wish-card .secret {
+      display: none;
+      font-size: 0.95rem;
+      line-height: 1.6;
+    }
+
+    .wish-card.revealed {
+      border-color: var(--gold);
+      background: #0f172a;
+    }
+
+    .wish-card.revealed .icon,
+    .wish-card.revealed .label {
+      display: none;
+    }
+
+    .wish-card.revealed .secret {
+      display: block;
+    }
+
+    .footer-actions {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .btn-action {
+      background: rgba(255, 255, 255, 0.1);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      padding: 10px 20px;
+      border-radius: 50px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    @keyframes float {
+
+      0%,
+      100% {
+        transform: translateY(0);
+      }
+
+      50% {
+        transform: translateY(-10px);
+      }
+    }
+
+    @keyframes slideUp {
+      from {
+        opacity: 0;
+        transform: translateY(25px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <canvas id="confettiCanvas"></canvas>
+
+  <div class="welcome-screen" id="welcomeScreen">
+    <div class="trophy-icon">🏆</div>
+    <div class="school-tag">حفل تكريم المتفوقين</div>
+    <h1>إلكم رسالة فخر اليوم!</h1>
+    <p>لأنكم تعبتوا واجتهدتوا ورفعتوا الراس..<br>حبينا نكرمكم بطريقة تليق بأبطالنا</p>
+    <button type="button" class="btn-gold" onclick="showHonorPage()">افتحو لوحة الشرف ✨</button>
+  </div>
+
+  <div class="main-content" id="mainContent">
+    <div class="top-bar">
+      <div class="badge">🎓 دفعة التفوق والتميز</div>
+      <div class="badge" style="color: #38bdf8; border-color: rgba(56,189,248,0.4);">فخر المدرسة</div>
+    </div>
+
+    <h1 class="main-title">يوم تفوقكم غير 💪</h1>
+
+    <div class="message-box">
+      <div class="typed-text" id="typedText"></div>
+    </div>
+
+    <h3 class="section-heading">👑 لوحة شرف أوائل الصفوف 👑</h3>
+    <div class="honor-grid" id="honorGrid"></div>
+
+    <h3 class="section-heading" style="color: #38bdf8; font-size: 1.1rem;">اضغط على كل بطاقة لتشوف شو مخبى فيها 👇</h3>
+    <div class="cards-grid">
+      <div class="wish-card" onclick="toggleCard(this)">
+        <div class="icon">🌟</div>
+        <div class="label">أمنيتنا إلكم</div>
+        <div class="secret">نتمنالكم تفوق دائم بكل حياتكم وتحققوا كل طموحاتكم وتبقوا قدوة للجميع</div>
+      </div>
+
+      <div class="wish-card" onclick="toggleCard(this)">
+        <div class="icon">🦅</div>
+        <div class="label">ليش وجودكم مهم</div>
+        <div class="secret">لأنكم قادرين تكونوا مبدعين بكل مكان انتو فيه وتحققوا إنجازات كبيرة ترفع راس أهلكم ومدرستكم
+        </div>
+      </div>
+
+      <div class="wish-card" onclick="toggleCard(this)">
+        <div class="icon">🤝</div>
+        <div class="label">وعد</div>
+        <div class="secret">رح نبقى داعمين إلكم بكل خطوة لحتى تحققوا أهدافكم وتوصلوا لأعلى المراتب</div>
+      </div>
+    </div>
+
+    <div class="footer-actions">
+      <button type="button" class="btn-action" onclick="startConfetti()">احتفال إضافي 🎉</button>
+      <button type="button" class="btn-action" onclick="copyLink()">مشاركة التكريم 📤</button>
+    </div>
+  </div>
+
+  <script>
+    var MESSAGE_TEXT = "إلى الطلاب الذين حملوا رسالة العلم بكل همة واجتهاد..\nإلى من جعلوا تفوقهم فخراً لهم ولأهلهم..\nنلتم بتفوقكم اليوم نتائج تعبكم وسهركم.\nشكراً لكم 🤍.. أسماؤكم تنير كل مكان تكونون فيه!";
+
+    var STUDENTS = [
+      {grade: "الأول على طلاب السابع", rank: "المركز الأول بامتياز"},
+      {grade: "الأول على طلاب الثامن", rank: "المركز الأول بامتياز"},
+      {grade: "الأول على طلاب العاشر الأدبي", rank: "المركز الأول بامتياز"},
+      {grade: "الأول على طلاب العاشر العلمي", rank: "المركز الأول بامتياز"},
+      {grade: "الأول على طلاب الحادي عشر العلمي", rank: "المركز الأول بامتياز"},
+      {grade: "الأول على طلاب البكالوريا التجاري", rank: "المركز الأول بامتياز"}
+    ];
+
+    var grid = document.getElementById("honorGrid");
+    for (var i = 0; i < STUDENTS.length; i++) {
+      grid.innerHTML += '<div class="honor-item"><div class="crown-badge">👑</div><div class="honor-details"><h4>' + STUDENTS[i].grade + '</h4><span>' + STUDENTS[i].rank + '</span></div></div>';
+    }
+
+    function showHonorPage() {
+      document.getElementById("welcomeScreen").style.display = "none";
+      document.getElementById("mainContent").style.display = "block";
+      startTyping();
+      startConfetti();
+    }
+
+    function startTyping() {
+      var box = document.getElementById("typedText");
+      box.textContent = "";
+      var idx = 0;
+      var timer = setInterval(function () {
+        if (idx < MESSAGE_TEXT.length) {
+          box.textContent += MESSAGE_TEXT.charAt(idx);
+          idx++;
+        } else {
+          clearInterval(timer);
+        }
+      }, 35);
+    }
+
+    function toggleCard(el) {
+      el.classList.toggle("revealed");
+      if (el.classList.contains("revealed")) {
+        startConfetti();
+      }
+    }
+
+    function copyLink() {
+      if (navigator.clipboard) {
+        navigator.clipboard.writeText(window.location.href);
+        alert("تم نسخ الرابط بنجاح! يمكنك إرساله الآن.");
+      }
+    }
+    function startConfetti() {
+      var canvas = document.getElementById("confettiCanvas");
+      var ctx = canvas.getContext("2d");
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      var pieces = [];
+      var colors = ["#fbbf24", "#38bdf8", "#f59e0b", "#ffffff", "#60a5fa"];
+      for (var i = 0; i < 90; i++) {
+        pieces.push({
+          x: Math.random() * canvas.width,
+          y: Math.random() * canvas.height - canvas.height,
+          w: Math.random() * 10 + 5,
+          h: Math.random() * 10 + 5,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          speed: Math.random() * 4 + 2,
+          angle: Math.random() * 360
+        });
+      }
+      var frame = 0;
+      function draw() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        for (var i = 0; i < pieces.length; i++) {
+          var p = pieces[i];
+          ctx.fillStyle = p.color;
+          ctx.fillRect(p.x, p.y, p.w, p.h);
+          p.y += p.speed;
+          p.x += Math.sin(p.angle) * 1.5;
+          p.angle += 0.05;
+        }
+        frame++;
+        if (frame < 160) {
+          requestAnimationFrame(draw);
+        } else {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+        }
+      }
+      draw();
+    }
